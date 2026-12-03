@@ -1,0 +1,40 @@
+name: geo_att
+description: A new Flutter project.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  http: ^1.2.2
+  intl: ^0.20.2
+  geolocator: ^14.0.2
+  supabase_flutter: ^2.12.4
+  shared_preferences: ^2.1.1
+  fl_chart: ^1.2.0
+  
+  # Map & Location Packages
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
+  url_launcher: ^6.3.0
+  
+  # Optional: Keep if you still want Google Maps for mobile
+  google_maps_flutter: ^2.17.12
+  
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/logo.png

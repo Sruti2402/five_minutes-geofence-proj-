@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class GeofenceTab extends StatefulWidget {
+  final String employeeEmail;
+
+  const GeofenceTab({
+    super.key,
+    required this.employeeEmail,
+  });
+
+  @override
+  State<GeofenceTab> createState() => _GeofenceTabState();
+}
+
+class _GeofenceTabState extends State<GeofenceTab> {
+  final supabase = Supabase.instance.client;
+
+  bool loading = true;
+
+  double? officeLat;
+  double? officeLng;
+
+  @override
+  void initState() {
+    super.initState();
+    loadLocation();
+  }
+
+  Future<void> loadLocation() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      int? employeeId = prefs.getInt('employee_id');
+
+      if (employeeId == null) {
+        debugPrint('Geofence.loadLocation: employee_id not found in prefs, defaulting to 1');
+        employeeId = 1; // fallback for testing/example
+      }
+
+      debugPrint('Geofence.loadLocation: using employeeId=$employeeId');
+
+      final employee = await supabase
+          .from('employees')
+          .select('latitude, longitude')
+          .eq('id', employeeId)
+          .maybeSingle();
+
+      if (employee == null) {
+        debugPrint('Geofence.loadLocation: no employee found for id=$employeeId');
+      } else {
+        final latRaw = employee['latitude'];
+        final lngRaw = employee['longitude'];
+
+        if (latRaw != null) officeLat = (latRaw as num).toDouble();
+        if (lngRaw != null) officeLng = (lngRaw as num).toDouble();
+      }
+
+      setState(() {
+        loading = false;
+      });
+    } catch (e) {
+      debugPrint('Geofence.loadLocation error: $e');
+
+      setState(() {
+        loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.business),
+              title: const Text("Stored Location"),
+              subtitle: Text(
+                officeLat != null && officeLng != null
+                    ? "${officeLat!.toStringAsFixed(6)}, ${officeLng!.toStringAsFixed(6)}"
+                    : "No location available",
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          if (officeLat != null && officeLng != null) ...[
+            ElevatedButton.icon(
+              onPressed: () async {
+                final url =
+                    'https://www.google.com/maps/search/?api=1&query=${officeLat},${officeLng}';
+                debugPrint('Open maps: $url');
+              },
+              icon: const Icon(Icons.map),
+              label: const Text('Open in Google Maps'),
+            ),
+          ] else ...[
+            const Text('No coordinates available for this employee.'),
+          ]
+        ],
+      ),
+    );
+  }
+}

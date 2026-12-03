@@ -1,0 +1,47 @@
+name: flutter_application_1
+description: "hr_app"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # SUPABASE
+  supabase_flutter: ^2.9.1
+
+  # MAPS
+  google_maps_flutter: ^2.12.3
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+  # LOCATION
+  geolocator: ^14.0.2
+  geocoding: ^3.0.0
+
+  # DATE FORMAT
+  intl: ^0.20.2
+
+  # CHARTS
+  fl_chart: ^1.0.0
+
+  # ICONS
+  flutter_svg: ^2.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/logo.png

@@ -1,0 +1,140 @@
+*** Begin Patch
+*** Update File: c:\Users\Admin\Downloads\geoAtt\employee_app\ui\lib\geofence_tab.dart
+@@
+-import 'package:flutter/material.dart';
+-import 'package:supabase_flutter/supabase_flutter.dart';
+-import 'package:shared_preferences/shared_preferences.dart';
++import 'package:flutter/material.dart';
++import 'package:supabase_flutter/supabase_flutter.dart';
++import 'package:shared_preferences/shared_preferences.dart';
+@@
+-  @override
+-  Widget build(BuildContext context) {
+-    if (loading) {
+-      return const Center(
+-        child: CircularProgressIndicator(),
+-      );
+-    }
+-
+-    final inside = distance <= geofenceRadius;
+-
+-    return Padding(
+-      padding: const EdgeInsets.all(20),
+-      child: Column(
+-        children: [
+-          Card(
+-            child: ListTile(
+-              leading: const Icon(Icons.location_pin),
+-              title: const Text("Current Location"),
+-              subtitle: Text(
+-                "${currentLat?.toStringAsFixed(6)}, "
+-                "${currentLng?.toStringAsFixed(6)}",
+-              ),
+-            ),
+-          ),
+-
+-          const SizedBox(height: 12),
+-
+-          Card(
+-            child: ListTile(
+-              leading: const Icon(Icons.business),
+-              title: const Text("Office Location"),
+-              subtitle: Text(
+-                "${officeLat?.toStringAsFixed(6)}, "
+-                "${officeLng?.toStringAsFixed(6)}",
+-              ),
+-            ),
+-          ),
+-
+-          const SizedBox(height: 20),
+-
+-          Text(
+-            "${distance.toStringAsFixed(2)} meters away",
+-            style: const TextStyle(
+-              fontSize: 22,
+-              fontWeight: FontWeight.bold,
+-            ),
+-          ),
+-
+-          const SizedBox(height: 20),
+-
+-          Container(
+-            padding: const EdgeInsets.all(20),
+-            decoration: BoxDecoration(
+-              color: inside
+-                  ? Colors.green.shade100
+-                  : Colors.red.shade100,
+-              borderRadius: BorderRadius.circular(16),
+-            ),
+-            child: Column(
+-              children: [
+-                Icon(
+-                  inside
+-                      ? Icons.check_circle
+-                      : Icons.cancel,
+-                  size: 60,
+-                  color:
+-                      inside ? Colors.green : Colors.red,
+-                ),
+-                const SizedBox(height: 10),
+-                Text(
+-                  inside
+-                      ? "Inside Geofence"
+-                      : "Outside Geofence",
+-                  style: const TextStyle(
+-                    fontSize: 20,
+-                    fontWeight: FontWeight.bold,
+-                  ),
+-                )
+-              ],
+-            ),
+-          )
+-        ],
+-      ),
+-    );
+-  }
++  @override
++  Widget build(BuildContext context) {
++    if (loading) {
++      return const Center(
++        child: CircularProgressIndicator(),
++      );
++    }
++
++    return Padding(
++      padding: const EdgeInsets.all(20),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: [
++          Card(
++            child: ListTile(
++              leading: const Icon(Icons.business),
++              title: const Text("Stored Location"),
++              subtitle: Text(
++                officeLat != null && officeLng != null
++                    ? "${officeLat!.toStringAsFixed(6)}, ${officeLng!.toStringAsFixed(6)}"
++                    : "No location available",
++              ),
++            ),
++          ),
++
++          const SizedBox(height: 18),
++
++          if (officeLat != null && officeLng != null) ...[
++            ElevatedButton.icon(
++              onPressed: () async {
++                final url =
++                    'https://www.google.com/maps/search/?api=1&query=${officeLat},${officeLng}';
++                debugPrint('Open maps: $url');
++              },
++              icon: const Icon(Icons.map),
++              label: const Text('Open in Google Maps'),
++            ),
++          ] else ...[
++            const Text('No coordinates available for this employee.'),
++          ]
++        ],
++      ),
++    );
++  }
+*** End Patch
